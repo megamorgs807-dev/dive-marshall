@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merchant Royal — Real Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#060a10; color:#c9d1d9; font-family:system-ui,-apple-system,sans-serif; padding:16px; }
+  .container { max-width:1250px; margin:0 auto; }
+  h1 { font-size:1.25rem; color:#e6edf3; margin-bottom:2px; }
+  .sub { color:#8b949e; font-size:0.78rem; margin-bottom:12px; }
+  #map { width:100%; height:740px; border-radius:10px; border:1px solid #1c2333; }
+  .key-box { display:flex; flex-wrap:wrap; gap:10px 20px; padding:14px 16px; background:#0b1218; border:1px solid #1c2a38; border-radius:10px; margin-top:12px; font-size:0.75rem; }
+  .key-item { display:flex; align-items:center; gap:8px; min-width:220px; }
+  .sw { width:16px; height:4px; border-radius:2px; flex-shrink:0; }
+  .sw-area { width:16px; height:12px; border-radius:2px; flex-shrink:0; }
+  .sw-dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+  .notes { margin-top:12px; font-size:0.72rem; color:#8b949e; line-height:1.55; padding:12px 16px; background:rgba(255,60,60,0.04); border-left:2px solid rgba(255,60,60,0.2); border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Merchant Royal (sank 23 Sept 1641) — real map of the search areas</h1>
+<div class="sub">Leaflet / OpenStreetMap. Drag to explore the actual coast, zoom in and out. Every mark is approximate — the true position was never recorded.</div>
+<div id="map"></div>
+
+<div class="key-box">
+  <div class="key-item"><div class="sw-area" style="background:rgba(255,140,0,0.25);border:1.5px dashed #ff8c00;"></div> Odyssey Marine (2005–09) area</div>
+  <div class="key-item"><div class="sw-area" style="background:rgba(0,191,255,0.2);border:1.5px dashed #00bfff;"></div> Multibeam (2024) area</div>
+  <div class="key-item"><div class="sw-area" style="background:rgba(186,85,211,0.2);border:1.5px dashed #ba55d3;"></div> German team (1990s) area</div>
+  <div class="key-item"><div class="sw-area" style="background:rgba(0,255,127,0.28);border:2px solid #00ff66;"></div> ★ Inshore gap (unsearched)</div>
+  <div class="key-item"><div class="sw-dot" style="background:#ffcc00;"></div> Land's End</div>
+  <div class="key-item"><div class="sw-dot" style="background:#ff4444;"></div> Anchor find (2019)</div>
+  <div class="key-item"><div class="sw" style="background:#ffd700;"></div> "Ten leagues" ~30nm circle</div>
+  <div class="key-item"><div class="sw" style="background:#00cc66;"></div> Drift direction (SW gale → NE)</div>
+</div>
+
+<div class="notes">
+<strong>Read this first:</strong> the only position record is <em>"ten leagues from Land's End"</em>, estimated at night in a violent storm by the <em>Dover Merchant</em>'s crew (the rescue ship), who couldn't see the coast and gave no direction. The gold dashed circle is the whole of what we actually know — everything else on this map is where different teams <em>guessed</em> to look. The green zone is my read of the gap nobody covered: 10–25 nautical miles south of Land's End, where a waterlogged hull drifting north-east in a south-westerly gale would most likely have ended up.
+</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const LE = [50.068, -5.716];
+  const SCILLY = [49.916, -6.295];
+  const SITE35F = [49.416, -6.000];
+  const ANCHOR = [49.73, -5.80];
+
+  const map = L.map('map').setView([49.98, -5.95], 9);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19
+  }).addTo(map);
+
+  // Land's End
+  L.circleMarker(LE, { radius: 8, color:'#ffcc00', weight:2, fillColor:'#ffcc00', fillOpacity:0.9 }).addTo(map)
+    .bindPopup('<b>Land\'s End</b><br>50°04′N 5°43′W');
+  L.marker(LE, { icon: L.divIcon({className:'', html:'<div style="font-size:12px;font-weight:700;color:#ffcc00;white-space:nowrap;">LAND\'S END</div>', iconSize:[0,0], iconAnchor:[8,-8]})}).addTo(map);
+
+  // Isles of Scilly
+  L.circleMarker(SCILLY, { radius: 7, color:'#ffcc00', weight:1.5, fillColor:'#e6edf3', fillOpacity:0.9 }).addTo(map)
+    .bindPopup('<b>Isles of Scilly</b><br>49°55′N 6°18′W · 21–31nm WSW of Land\'s End');
+  L.marker(SCILLY, { icon: L.divIcon({className:'', html:'<div style="font-size:12px;font-weight:600;color:#e6edf3;white-space:nowrap;">ISLES OF SCILLY</div>', iconSize:[0,0], iconAnchor:[8,10]})}).addTo(map);
+
+  // Ten leagues circle (30nm = 55.56 km)
+  L.circle(LE, { radius: 55560, color:'#ffd700', weight:1.5, dashArray:'6,6', fill:false }).addTo(map)
+    .bindPopup('"Ten leagues" ≈ 30 nautical miles ≈ 55.6 km<br><br>This is the ONLY hard fact about the position — and it has no direction recorded.');
+
+  // 20nm and 10nm rings
+  L.circle(LE, { radius: 37040, color:'#4a5a6a', weight:0.8, dashArray:'3,7', fill:false }).addTo(map);
+  L.circle(LE, { radius: 18520, color:'#4a5a6a', weight:0.6, dashArray:'3,7', fill:false }).addTo(map);
+
+  // Odyssey area (far SW of Scilly, deep water)
+  L.circle([49.60, -6.35], { radius: 45000, color:'#ff8c00', weight:2, dashArray:'10,6', fillColor:'#ff8c00', fillOpacity:0.08 }).addTo(map)
+    .bindPopup('<b>Odyssey Marine (2005–09)</b><br>"Atlas" project — 5,000+ sq nm<br>Deep international water west of Scilly');
+  L.circleMarker(SITE35F, { radius:4, color:'#ff8c00', weight:1.5, fillColor:'#ff8c00', fillOpacity:0.8 }).addTo(map);
+  L.marker(SITE35F, { icon: L.divIcon({className:'', html:'<div style="font-size:10px;color:#ff8c00;white-space:nowrap;">Site 35F (49°25′N 6°00′W)</div>', iconSize:[0,0], iconAnchor:[0,0]})}).addTo(map);
+
+  // Multibeam 2024 (Channel, east of Land's End)
+  L.circle([49.92, -5.35], { radius: 22000, color:'#00bfff', weight:2, dashArray:'8,5', fillColor:'#00bfff', fillOpacity:0.07 }).addTo(map)
+    .bindPopup('<b>Multibeam Services (2024)</b><br>~200 sq mi in the Channel<br>No find announced');
+  L.marker([49.92, -5.35], { icon: L.divIcon({className:'', html:'<div style="font-size:10px;color:#00bfff;white-space:nowrap;">Multibeam 2024</div>', iconSize:[0,0], iconAnchor:[0,-18]})}).addTo(map);
+
+  // German team 1990s (east, near Lizard)
+  L.circle([49.93, -5.15], { radius: 19000, color:'#ba55d3', weight:1.5, dashArray:'7,4', fillColor:'#ba55d3', fillOpacity:0.06 }).addTo(map)
+    .bindPopup('<b>German team (1990s)</b><br>"Too far east, closer to the Lizard" — Todd Stevens');
+  L.marker([49.93, -5.15], { icon: L.divIcon({className:'', html:'<div style="font-size:10px;color:#ba55d3;white-space:nowrap;">German 1990s</div>', iconSize:[0,0], iconAnchor:[0,-18]})}).addTo(map);
+
+  // Anchor 2019
+  L.circleMarker(ANCHOR, { radius:7, color:'#ff4444', weight:2.5, fillColor:'#ff4444', fillOpacity:0.9 }).addTo(map)
+    .bindPopup('<b>Anchor trawled 2019</b> (Spirited Lady)<br>~20nm S of Land\'s End, ~300ft deep<br><i>Stevens: likely Dutch, too late — probably not the Merchant Royal</i>');
+  L.marker(ANCHOR, { icon: L.divIcon({className:'', html:'<div style="font-size:10px;color:#ff4444;white-space:nowrap;">⚓ Anchor 2019</div>', iconSize:[0,0], iconAnchor:[8,12]})}).addTo(map);
+
+  // Inshore gap wedge (10-25nm, bearing 155° to 235° from LE)
+  function ringPoints(center, radiusKm, fromDeg, toDeg, steps){
+    steps = steps || 24;
+    const pts = [];
+    for (let i = 0; i <= steps; i++){
+      const b = fromDeg + (toDeg - fromDeg) * i / steps;
+      const rad = b * Math.PI / 180;
+      const dLat = radiusKm / 111.32;
+      const dLon = radiusKm / (111.32 * Math.cos(center[0] * Math.PI / 180));
+      pts.push([center[0] + dLat * Math.cos(rad), center[1] + dLon * Math.sin(rad)]);
+    }
+    return pts;
+  }
+  const r10 = ringPoints(LE, 18.52, 155, 235);
+  const r25 = ringPoints(LE, 46.30, 155, 235);
+  const gapPoly = r10.concat(r25.slice().reverse());
+  L.polygon(gapPoly, { color:'#00ff66', weight:3, fillColor:'#00ff66', fillOpacity:0.15 }).addTo(map)
+    .bindPopup('<b>★ INSHORE GAP</b><br>10–25nm S–SSW of Land\'s End<br>~50–90m deep<br><br>The zone I think everyone skipped — where a drifting hull would end up.');
+
+  // Drift arrows
+  [[[49.90,-6.35],[49.97,-6.05]],[[49.85,-6.30],[49.93,-6.00]],[[49.80,-6.25],[49.88,-5.95]]].forEach(c => {
+    L.polyline(c, { color:'#00cc66', weight:3, dashArray:'8,6', opacity:0.7 }).addTo(map);
+  });
+  L.marker([49.93,-6.02], { icon: L.divIcon({className:'', html:'<div style="font-size:11px;font-weight:600;color:#00cc66;white-space:nowrap;">SW GALE DRIFT → NE</div>', iconSize:[0,0], iconAnchor:[0,-24]})}).addTo(map);
+
+  // Approach route
+  L.polyline([[49.35,-6.70],[49.70,-6.30]], { color:'#ff9933', weight:1.5, dashArray:'5,5', opacity:0.45 }).addTo(map);
+  L.marker([49.55,-6.55], { icon: L.divIcon({className:'', html:'<div style="font-size:9px;color:#ff9933;white-space:nowrap;">Cádiz approach</div>', iconSize:[0,0], iconAnchor:[0,0]})}).addTo(map);
+
+  L.control.scale({imperial:true, metric:true}).addTo(map);
+
+  map.fitBounds([[49.15,-7.10],[50.45,-4.90]]);
+</script>
+</body>
+</html>
